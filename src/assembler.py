@@ -32,18 +32,30 @@ def translate(source):
     return result
 
 
+def encode(ir):
+    """Encode IR records as four-byte little-endian instructions."""
+    output = bytearray()
+    for item in ir:
+        word = item["A"] | (item["B"] << 8)
+        output.extend(word.to_bytes(4, "little"))
+    return bytes(output)
+
+
 def main():
-    """Translate source JSON to an intermediate-representation JSON file."""
-    parser = argparse.ArgumentParser(description="Translate variant 26 JSON to IR")
+    """Run the assembler command line interface."""
+    parser = argparse.ArgumentParser(description="Assemble variant 26 JSON")
     parser.add_argument("source")
     parser.add_argument("output")
     parser.add_argument("--test", action="store_true")
     args = parser.parse_args()
     ir = translate(args.source)
-    Path(args.output).write_text(json.dumps(ir, indent=2) + "\n", encoding="utf-8")
+    binary = encode(ir)
+    Path(args.output).write_bytes(binary)
+    print("Binary size: {} bytes".format(len(binary)))
     if args.test:
         for item in ir:
-            print("op={}, A={}, B={}".format(item["op"], item["A"], item["B"]))
+            print("A={}, B={}".format(item["A"], item["B"]))
+        print(", ".join("0x{:02X}".format(byte) for byte in binary))
 
 
 if __name__ == "__main__":

@@ -1,27 +1,26 @@
-"""Stage 1 tests for JSON parsing and intermediate representation."""
+"""Stage 2 tests for exact binary encodings."""
 import json
 import tempfile
 import unittest
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from assembler import translate
+from assembler import encode, translate
 
 class AssemblerTests(unittest.TestCase):
-    """Check all opcodes and field values in IR."""
-    def test_ir_for_all_opcodes(self):
-        """Translate every operation into its specified fields."""
-        items = [{"op": "const", "value": 46}, {"op": "read_mem", "value": 95},
-                 {"op": "store_mem", "value": 881}, {"op": "sub"}]
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "program.json"
-            path.write_text(json.dumps(items), encoding="utf-8")
-            self.assertEqual(translate(path), [
-                {"op": "const", "A": 128, "B": 46},
-                {"op": "read_mem", "A": 199, "B": 95},
-                {"op": "store_mem", "A": 83, "B": 881},
-                {"op": "sub", "A": 165, "B": 0},
-            ])
+    """Check the four byte sequences required by the specification."""
+    def test_exact_bytes(self):
+        """Check all four exact byte sequences from the specification."""
+        samples = [("const", 46, bytes([128, 46, 0, 0])),
+                   ("read_mem", 95, bytes([199, 95, 0, 0])),
+                   ("store_mem", 881, bytes([83, 113, 3, 0])),
+                   ("sub", 0, bytes([165, 0, 0, 0]))]
+        for op, value, expected in samples:
+            with self.subTest(op=op), tempfile.TemporaryDirectory() as folder:
+                item = {"op": op, "value": value}
+                path = Path(folder) / "program.json"
+                path.write_text(json.dumps([item]), encoding="utf-8")
+                self.assertEqual(encode(translate(path)), expected)
 
 if __name__ == "__main__":
     unittest.main()
