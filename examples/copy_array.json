@@ -1,0 +1,74 @@
+[
+  {
+    "op": "const",
+    "value": 11
+  },
+  {
+    "op": "const",
+    "value": 100
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 22
+  },
+  {
+    "op": "const",
+    "value": 101
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 33
+  },
+  {
+    "op": "const",
+    "value": 102
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "read_mem",
+    "value": 100
+  },
+  {
+    "op": "const",
+    "value": 200
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "read_mem",
+    "value": 101
+  },
+  {
+    "op": "const",
+    "value": 201
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "read_mem",
+    "value": 102
+  },
+  {
+    "op": "const",
+    "value": 202
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  }
+]

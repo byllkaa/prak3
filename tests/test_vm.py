@@ -1,4 +1,4 @@
-"""Stage 2 tests for exact binary encodings."""
+"""Stage 3 tests for separate memory and array copy."""
 import json
 import tempfile
 import unittest
@@ -6,21 +6,26 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from assembler import encode, translate
+from interpreter import execute, write_dump
 
-class AssemblerTests(unittest.TestCase):
-    """Check the four byte sequences required by the specification."""
-    def test_exact_bytes(self):
-        """Check all four exact byte sequences from the specification."""
-        samples = [("const", 46, bytes([128, 46, 0, 0])),
-                   ("read_mem", 95, bytes([199, 95, 0, 0])),
-                   ("store_mem", 881, bytes([83, 113, 3, 0])),
-                   ("sub", 0, bytes([165, 0, 0, 0]))]
-        for op, value, expected in samples:
-            with self.subTest(op=op), tempfile.TemporaryDirectory() as folder:
-                item = {"op": op, "value": value}
-                path = Path(folder) / "program.json"
-                path.write_text(json.dumps([item]), encoding="utf-8")
-                self.assertEqual(encode(translate(path)), expected)
+class InterpreterTests(unittest.TestCase):
+    """Verify the copy program and CSV memory output."""
+    def test_copy_array(self):
+        """Copy each value to its corresponding destination address."""
+        root = Path(__file__).resolve().parents[1]
+        path = root / "examples" / "copy_array.json"
+        memory, stack = execute(encode(translate(path)))
+        self.assertEqual(memory[100:103], [11, 22, 33])
+        self.assertEqual(memory[200:203], [11, 22, 33])
+        self.assertEqual(stack, [])
+
+    def test_csv_dump(self):
+        """Write the selected inclusive data-memory range as CSV."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "dump.csv"
+            write_dump([0, 17, 18], path, 1, 2)
+            self.assertEqual(path.read_text(encoding="utf-8").splitlines(),
+                             ["address,value", "1,17", "2,18"])
 
 if __name__ == "__main__":
     unittest.main()
