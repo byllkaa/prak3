@@ -34,6 +34,14 @@ class InterpreterTests(unittest.TestCase):
         self.assertEqual(memory[50], 12)
         self.assertEqual(stack, [])
 
+    def test_vector_nine_result(self):
+        """Verify all nine results are written back to the first vector."""
+        root = Path(__file__).resolve().parents[1]
+        path = root / "examples" / "vector9.json"
+        memory, stack = execute(encode(translate(path)))
+        self.assertEqual(memory[100:109], [39, 33, 27, 21, 15, 9, 3, -3, -9])
+        self.assertEqual(stack, [])
+
     def test_csv_dump(self):
         """Write the selected inclusive data-memory range as CSV."""
         with tempfile.TemporaryDirectory() as folder:

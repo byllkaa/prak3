@@ -1,0 +1,64 @@
+[
+  {
+    "op": "const",
+    "value": 100
+  },
+  {
+    "op": "const",
+    "value": 100
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 25
+  },
+  {
+    "op": "const",
+    "value": 100
+  },
+  {
+    "op": "sub"
+  },
+  {
+    "op": "const",
+    "value": 100
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 101
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 12
+  },
+  {
+    "op": "const",
+    "value": 101
+  },
+  {
+    "op": "sub"
+  },
+  {
+    "op": "const",
+    "value": 101
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  }
+]
