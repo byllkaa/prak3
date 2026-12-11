@@ -19,6 +19,21 @@ class InterpreterTests(unittest.TestCase):
         self.assertEqual(memory[200:203], [11, 22, 33])
         self.assertEqual(stack, [])
 
+    def test_subtraction_and_store(self):
+        """Calculate a difference and store it to data memory."""
+        instructions = [
+            {"op": "const", "value": 17}, {"op": "const", "value": 40},
+            {"op": "store_mem", "value": 0}, {"op": "const", "value": 5},
+            {"op": "const", "value": 40}, {"op": "sub"},
+            {"op": "const", "value": 50}, {"op": "store_mem", "value": 0},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "program.json"
+            source.write_text(json.dumps(instructions), encoding="utf-8")
+            memory, stack = execute(encode(translate(source)))
+        self.assertEqual(memory[50], 12)
+        self.assertEqual(stack, [])
+
     def test_csv_dump(self):
         """Write the selected inclusive data-memory range as CSV."""
         with tempfile.TemporaryDirectory() as folder:

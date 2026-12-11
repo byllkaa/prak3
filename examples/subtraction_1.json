@@ -1,0 +1,33 @@
+[
+  {
+    "op": "const",
+    "value": 17
+  },
+  {
+    "op": "const",
+    "value": 40
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  },
+  {
+    "op": "const",
+    "value": 5
+  },
+  {
+    "op": "const",
+    "value": 40
+  },
+  {
+    "op": "sub"
+  },
+  {
+    "op": "const",
+    "value": 50
+  },
+  {
+    "op": "store_mem",
+    "value": 0
+  }
+]

@@ -6,6 +6,7 @@ from pathlib import Path
 OP_CONST = 128
 OP_READ = 199
 OP_STORE = 83
+OP_SUB = 165
 MEMORY_SIZE = 1 << 17
 
 
@@ -36,6 +37,10 @@ def execute(binary):
             if address >= MEMORY_SIZE:
                 raise IndexError("Store address outside data memory")
             data_memory[address] = value
+        elif opcode == OP_SUB:
+            address = stack.pop()
+            right = stack.pop()
+            stack.append(data_memory[address] - right)
         else:
             raise ValueError("Unknown opcode {}".format(opcode))
     return data_memory, stack
