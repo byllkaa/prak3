@@ -8,14 +8,23 @@ OP_READ = 199
 OP_STORE = 83
 OP_SUB = 165
 MEMORY_SIZE = 1 << 17
+INSTRUCTION_WIDTH = 4
+BYTE_MASK = 0xFF
+MIN_ADDRESS = 0
 
 
 def decode(binary):
     """Decode fixed-width machine instructions."""
-    if len(binary) % 4:
+    if len(binary) % INSTRUCTION_WIDTH:
         raise ValueError("Binary length must be divisible by four")
     return [int.from_bytes(binary[i:i + 4], "little")
-            for i in range(0, len(binary), 4)]
+            for i in range(0, len(binary), INSTRUCTION_WIDTH)]
+
+
+def validate_address(address):
+    """Reject data-memory addresses outside the supported memory range."""
+    if address < MIN_ADDRESS or address >= MEMORY_SIZE:
+        raise IndexError("Data-memory address outside memory")
 
 
 def execute(binary):
@@ -24,22 +33,23 @@ def execute(binary):
     data_memory = [0] * MEMORY_SIZE
     stack = []
     for word in code_memory:
-        opcode = word & 255
+        opcode = word & BYTE_MASK
         operand = word >> 8
         if opcode == OP_CONST:
             stack.append(operand)
         elif opcode == OP_READ:
+            validate_address(operand)
             stack.append(data_memory[operand])
         elif opcode == OP_STORE:
             base = stack.pop()
             value = stack.pop()
             address = base + operand
-            if address >= MEMORY_SIZE:
-                raise IndexError("Store address outside data memory")
+            validate_address(address)
             data_memory[address] = value
         elif opcode == OP_SUB:
             address = stack.pop()
             right = stack.pop()
+            validate_address(address)
             stack.append(data_memory[address] - right)
         else:
             raise ValueError("Unknown opcode {}".format(opcode))
@@ -48,7 +58,8 @@ def execute(binary):
 
 def write_dump(memory, path, start, end):
     """Write inclusive address range as a CSV address/value table."""
-    if start < 0 or end < start or end >= len(memory):
+    if (start < MIN_ADDRESS or end < start or
+            end >= len(memory)):
         raise ValueError("Invalid inclusive dump range")
     with Path(path).open("w", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)

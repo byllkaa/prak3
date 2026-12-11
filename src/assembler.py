@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 OPCODES = {"const": 128, "read_mem": 199, "store_mem": 83, "sub": 165}
+MIN_OPERAND = 0
 LIMITS = {
     "const": (1 << 24) - 1,
     "read_mem": (1 << 17) - 1,
@@ -26,7 +27,7 @@ def translate(source):
         if not isinstance(operand, int) or isinstance(operand, bool):
             raise ValueError("Operand must be an integer")
         limit = LIMITS[op]
-        if operand < 0 or operand > limit:
+        if operand < MIN_OPERAND or operand > limit:
             raise ValueError("Operand outside instruction field")
         result.append({"op": op, "A": OPCODES[op], "B": operand})
     return result

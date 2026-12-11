@@ -3,13 +3,23 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from assembler import encode, translate
-from interpreter import execute, write_dump
+
+from src.assembler import encode, translate
+from src.interpreter import execute, write_dump
+
 
 class InterpreterTests(unittest.TestCase):
     """Verify the copy program and CSV memory output."""
+
+    def test_exact_instruction_bytes(self):
+        """Match the four byte patterns specified for the instruction set."""
+        root = Path(__file__).resolve().parents[1]
+        path = root / "examples" / "ir.json"
+        expected = bytes.fromhex(
+            "80 2E 00 00 C7 5F 00 00 53 71 03 00 A5 00 00 00"
+        )
+        self.assertEqual(encode(translate(path)), expected)
+
     def test_copy_array(self):
         """Copy each value to its corresponding destination address."""
         root = Path(__file__).resolve().parents[1]
@@ -18,6 +28,22 @@ class InterpreterTests(unittest.TestCase):
         self.assertEqual(memory[100:103], [11, 22, 33])
         self.assertEqual(memory[200:203], [11, 22, 33])
         self.assertEqual(stack, [])
+
+    def test_negative_store_address_is_rejected(self):
+        """Do not allow Python negative indexing to wrap memory writes."""
+        instructions = [
+            {"op": "const", "value": 5},
+            {"op": "const", "value": 1},
+            {"op": "const", "value": 0},
+            {"op": "sub"},
+            {"op": "store_mem", "value": 0},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "program.json"
+            source.write_text(json.dumps(instructions), encoding="utf-8")
+            binary = encode(translate(source))
+        with self.assertRaises(IndexError):
+            execute(binary)
 
     def test_subtraction_and_store(self):
         """Calculate a difference and store it to data memory."""
@@ -47,8 +73,11 @@ class InterpreterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "dump.csv"
             write_dump([0, 17, 18], path, 1, 2)
-            self.assertEqual(path.read_text(encoding="utf-8").splitlines(),
-                             ["address,value", "1,17", "2,18"])
+            self.assertEqual(
+                path.read_text(encoding="utf-8").splitlines(),
+                ["address,value", "1,17", "2,18"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
